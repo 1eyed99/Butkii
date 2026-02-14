@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rishu ❤️ Butkii</title>
+
+<!-- Romantic cursive font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    /* soft animated gradient */
+    background:linear-gradient(270deg,#fff5f7,#ffe6eb,#fdf0ff);
+    background-size:400% 400%;
+    animation:bg 12s ease infinite;
+}
+
+@keyframes bg{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:26px;
+    border-radius:24px;
+    box-shadow:0 18px 40px rgba(255,120,150,0.25);
+    width:min(90vw,420px);
+    text-align:center;
+    z-index:10;
+    animation:fadeIn .8s ease;
+}
+
+h1{
+    color:#ff4d6d;
+    font-family:'Dancing Script',cursive;
+    font-size:32px;
+}
+h2{color:#ff6b81;margin-top:6px;font-weight:400;}
+
+img{width:min(42vw,160px);margin:18px 0;}
+
+button{
+    padding:12px 26px;
+    border:none;
+    border-radius:40px;
+    font-size:15px;
+    margin:8px;
+    cursor:pointer;
+    transition:.25s;
+}
+
+#yes{background:#ff6b81;color:white;}
+#yes:hover{transform:scale(1.06);}
+#no{background:#eee;position:fixed;}
+
+#loveGrid{
+    position:fixed;
+    inset:0;
+    display:grid;
+    padding:8px;
+    z-index:2;
+    opacity:0;
+    transition:opacity 1.2s ease;
+}
+
+.cell{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+}
+
+.love{
+    font-family:'Dancing Script',cursive;
+    font-weight:500;
+    letter-spacing:.4px;
+    line-height:1.2;
+    text-align:center;
+    transform-origin:center;
+    animation:breath 4s ease-in-out infinite;
+    text-shadow:0 2px 6px rgba(0,0,0,0.08);
+    opacity:.9;
+}
+
+@keyframes breath{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.12);}
+}
+
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:none;}
+}
+
+/* floating gifs */
+.floatGif{
+    position:fixed;
+    width:70px;
+    z-index:8;
+    pointer-events:none;
+    animation:float 10s linear infinite;
+    opacity:.85;
+}
+@keyframes float{
+    from{transform:translateY(100vh);}
+    to{transform:translateY(-120vh);}
+}
+
+/* fireworks */
+.particle{
+    position:fixed;
+    width:6px;height:6px;border-radius:50%;
+    animation:explode 1.2s ease-out forwards;
+}
+@keyframes explode{
+    from{transform:translate(0,0);opacity:1;}
+    to{transform:translate(var(--x),var(--y));opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5c0f8c0fbb.mp3?filename=romantic-love-ambient-11063.mp3">
+</audio>
+
+<audio id="boom">
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c2e4b6a8d.mp3?filename=firework-explosion-11067.mp3">
+</audio>
+
+<div class="card">
+<h1>Rishu ❤️ Butkii</h1>
+<h2 id="text">Will you be my Valentine? 🥺</h2>
+
+<img id="img"
+src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif">
+
+<div>
+<button id="yes">Yes 💖</button>
+<button id="no">No 😢</button>
+</div>
+</div>
+
+<div id="loveGrid"></div>
+
+<script>
+const noBtn=document.getElementById("no");
+const yesBtn=document.getElementById("yes");
+const img=document.getElementById("img");
+const text=document.getElementById("text");
+const grid=document.getElementById("loveGrid");
+const boom=document.getElementById("boom");
+
+/* escape no */
+function moveNo(){
+    text.innerHTML="Sorry 🥺";
+    img.src="https://media2.giphy.com/media/lR3pWtb80Hz22UjrYj/giphy.gif";
+    noBtn.style.left=Math.random()*(window.innerWidth-120)+"px";
+    noBtn.style.top=Math.random()*(window.innerHeight-60)+"px";
+}
+noBtn.addEventListener("mouseenter",moveNo);
+noBtn.addEventListener("touchstart",moveNo);
+
+/* fireworks */
+function firework(x,y){
+    boom.currentTime=0; boom.play();
+    for(let i=0;i<35;i++){
+        const p=document.createElement("div");
+        p.className="particle";
+        p.style.background=`hsl(${Math.random()*360},80%,60%)`;
+        p.style.left=x+"px"; p.style.top=y+"px";
+        const a=Math.random()*2*Math.PI;
+        const d=40+Math.random()*90;
+        p.style.setProperty('--x',Math.cos(a)*d+"px");
+        p.style.setProperty('--y',Math.sin(a)*d+"px");
+        document.body.appendChild(p);
+        setTimeout(()=>p.remove(),1200);
+    }
+}
+
+/* grid build */
+function buildGrid(){
+    grid.innerHTML="";
+    const base=Math.min(window.innerWidth,window.innerHeight);
+    const size=base/7;
+    const cols=Math.ceil(window.innerWidth/size);
+    const rows=Math.ceil(window.innerHeight/size);
+    grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+    grid.style.gridTemplateRows=`repeat(${rows},1fr)`;
+    for(let i=0;i<cols*rows;i++){
+        const c=document.createElement("div");
+        c.className="cell";
+        grid.appendChild(c);
+    }
+}
+
+/* place text */
+function placeTexts(){
+    const angles=[45,-45,70,-70,110,-110,135,-135,90,-90];
+    const colors=[
+        "#ff4d6d","#ff758f","#ff8fa3","#d6336c",
+        "#be4bdb","#9d4edd","#7b2cbf","#b5179e"
+    ];
+    const base=Math.min(window.innerWidth,window.innerHeight);
+
+    grid.querySelectorAll(".cell").forEach(cell=>{
+        const t=document.createElement("div");
+        t.className="love";
+        t.innerText="i love you bhott saara ❤️";
+        t.style.fontSize=(base/55 + Math.random()*2)+"px";
+        t.style.transform=`rotate(${angles[Math.floor(Math.random()*angles.length)]}deg)`;
+        t.style.color=colors[Math.floor(Math.random()*colors.length)];
+        cell.appendChild(t);
+    });
+
+    grid.style.opacity="1";
+}
+
+/* gifs */
+function addGifs(){
+
+    const gifs=[
+        "https://media3.giphy.com/media/5d1CNIT2nCgkzTdH5H/giphy.gif",
+        "https://media4.giphy.com/media/DUNZaXquhdNyVSSnFK/giphy.gif",
+        "https://media0.giphy.com/media/jVc9j9QXBUKkXi0nVn/giphy.gif",
+        "https://media3.giphy.com/media/cJuZXBlxxCoY7tCJ8x/giphy.gif"
+    ];
+
+    setInterval(()=>{
+        const g=document.createElement("img");
+        g.src=gifs[Math.floor(Math.random()*gifs.length)];
+        g.className="floatGif";
+
+        // random horizontal spawn
+        g.style.left=Math.random()*90+"vw";
+
+        // random animation speed for natural feel
+        g.style.animationDuration=(8+Math.random()*6)+"s";
+
+        document.body.appendChild(g);
+
+        // remove after float ends
+        setTimeout(()=>g.remove(),15000);
+
+    },1800); // <-- frequency (lower = more gifs)
+}
+
+/* click yes */
+yesBtn.onclick=()=>{
+    document.querySelector(".card").style.display="none";
+    buildGrid();
+    placeTexts();
+    addGifs();
+    for(let i=0;i<6;i++){
+        setTimeout(()=>firework(
+            Math.random()*window.innerWidth,
+            Math.random()*window.innerHeight*0.6
+        ),i*420);
+    }
+};
+</script>
+</body>
+</html>
